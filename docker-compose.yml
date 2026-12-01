@@ -1,0 +1,23 @@
+# Docker is not installed on the build machine. These files are provided for
+# reproducibility and have NOT been built or run locally.
+services:
+  httpd:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    expose:
+      - "8080"
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.28-alpine
+    depends_on:
+      - httpd
+    ports:
+      - "127.0.0.1:8081:80"
+      - "127.0.0.1:8443:443"
+    volumes:
+      - ./deploy/nginx.docker.conf:/etc/nginx/nginx.conf:ro
+      - ./deploy/certs:/etc/nginx/certs:ro
+      - ./www:/usr/share/nginx/html:ro
+    restart: unless-stopped
