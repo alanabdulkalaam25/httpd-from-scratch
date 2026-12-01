@@ -22,6 +22,8 @@ KEY = ROOT / "deploy" / "certs" / "localhost.key"
 
 @pytest.mark.skipif(not NGINX.exists() or not CERT.exists() or not KEY.exists(), reason="nginx or generated lab certificate is unavailable")
 def test_nginx_config_validates():
+    (ROOT / "deploy" / "logs").mkdir(parents=True, exist_ok=True)
+    (ROOT / "deploy" / "temp").mkdir(parents=True, exist_ok=True)
     prefix = str(ROOT / "deploy").replace("\\", "/") + "/"
     result = subprocess.run([str(NGINX), "-p", prefix, "-c", "nginx.conf", "-t"],
                             capture_output=True, text=True, timeout=10)
