@@ -1,0 +1,29 @@
+PASS 01 GET root and framing: HTTP/1.1 200 OK
+PASS 02 HEAD metadata: HTTP/1.1 200 OK
+PASS 03 recognized method: HTTP/1.1 405 Method Not Allowed
+PASS 04 unknown method: HTTP/1.1 501 Not Implemented
+PASS 05 missing Host: HTTP/1.1 400 Bad Request
+PASS 06 duplicate Host: HTTP/1.1 400 Bad Request
+PASS 07 missing resource: HTTP/1.1 404 Not Found
+PASS 08 traversal /../secret.txt: HTTP/1.1 404 Not Found
+PASS 09 traversal /%2e%2e/secret.txt: HTTP/1.1 404 Not Found
+PASS 10 traversal /..%5csecret.txt: HTTP/1.1 400 Bad Request
+PASS 11 dot segment static asset: HTTP/1.1 200 OK
+PASS 12 request-line limit: HTTP/1.1 414 URI Too Long
+PASS 13 header-count limit: HTTP/1.1 431 Request Header Fields Too Large
+PASS 14 sequential keep-alive: HTTP/1.1 200 OK
+PASS 15 pipelined requests: HTTP/1.1 200 OK
+PASS 16 client close directive: HTTP/1.1 200 OK
+PASS 17 HTTP/1.0 default close: HTTP/1.1 200 OK
+PASS 18 HTTP/1.0 explicit keep-alive: HTTP/1.1 200 OK
+PASS 19 If-None-Match: HTTP/1.1 304 Not Modified
+PASS 20 If-Modified-Since: HTTP/1.1 304 Not Modified
+PASS 21 CL plus TE: HTTP/1.1 400 Bad Request
+PASS 22 body-size limit: HTTP/1.1 413 Payload Too Large
+PASS 23 header without colon: HTTP/1.1 400 Bad Request
+PASS 24 obsolete folding: HTTP/1.1 400 Bad Request
+PASS 25 query ignored for lookup: HTTP/1.1 200 OK
+PASS 26 log injection attempt: HTTP/1.1 200 OK
+PASS 27 required headers on every response and order: HTTP/1.1 200 OK
+PASS 28 non-disclosing Server banner: HTTP/1.1 200 OK
+SUMMARY: 28/28 passed for http://127.0.0.1:8080

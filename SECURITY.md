@@ -2,7 +2,7 @@
 
 ## Threat model and scope
 
-If exposed publicly, this server would receive arbitrary request lines, headers, bodies, paths, and slow connections from untrusted clients. The controls below reduce common parser, path, resource-exhaustion, and disclosure risks; they do not make this a production server. The project is unaudited, has no authentication or WAF, and must remain loopback-only for this lab.
+If exposed publicly, this server would receive arbitrary request lines, headers, bodies, paths, and slow connections from untrusted clients. The controls below reduce common parser, path, resource-exhaustion, and disclosure risks; they do not make this a production server. The project is unaudited, has no authentication or WAF, and must remain loopback-only for this lab. The final Windows Nginx config binds only `127.0.0.1:8081` and `127.0.0.1:8443`, and Compose publishes to host loopback only. An initial listener check caught wildcard binds during bring-up; they were corrected and reloaded before the final test and benchmark runs.
 
 ## Path traversal and filesystem disclosure
 

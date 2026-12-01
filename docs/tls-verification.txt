@@ -1,0 +1,31 @@
+Selected real output from the local TLS verification run (certificate PEM/public-key dump omitted). The test certificate is self-signed and not a production credential.
+
+COMMAND: curl.exe -vk -o NUL https://localhost:8443/
+* ALPN: server accepted http/1.1
+* Subject: CN=localhost
+* Issuer: CN=localhost
+< HTTP/1.1 200 OK
+< Server: nginx
+status=200 protocol=1.1
+
+COMMAND: curl.exe -v --cacert deploy\certs\localhost.crt -o NUL https://localhost:8443/
+* schannel: added 1 certificate(s) from CA file 'deploy\certs\localhost.crt'
+* schannel: connection hostname (localhost) validated against certificate name (localhost)
+< HTTP/1.1 200 OK
+< Server: nginx
+status=200 protocol=1.1
+
+COMMAND: openssl s_client -connect 127.0.0.1:8443 -servername localhost -brief
+CONNECTION ESTABLISHED
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_256_GCM_SHA384
+Peer certificate: CN=localhost
+Verification error: self-signed certificate
+DONE
+
+The IPv4 SAN was also verified without disabling certificate validation:
+
+COMMAND: curl.exe -v --cacert deploy\certs\localhost.crt -o NUL https://127.0.0.1:8443/
+* schannel: connection hostname (127.0.0.1) matched cert's IP address!
+< HTTP/1.1 200 OK
+IP_SAN_RESULT status=200 protocol=1.1
