@@ -8,3 +8,4 @@ deploy/temp/
 benchmarks/tmp/
 *.log
 www/large.bin
+HTTPD_FROM_SCRATCH_BUILD_PROMPT.md
