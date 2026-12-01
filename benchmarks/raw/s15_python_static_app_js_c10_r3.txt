@@ -1,0 +1,43 @@
+This is ApacheBench, Version 2.3 <$Revision: 1923142 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking 127.0.0.1 (be patient).....done
+
+
+Server Software:        httpd-scratch/1.0
+Server Hostname:        127.0.0.1
+Server Port:            8080
+
+Document Path:          /static/app.js
+Document Length:        76 bytes
+
+Concurrency Level:      10
+Time taken for tests:   0.051 seconds
+Complete requests:      100
+Failed requests:        0
+Keep-Alive requests:    100
+Total transferred:      32400 bytes
+HTML transferred:       7600 bytes
+Requests per second:    1972.35 [#/sec] (mean)
+Time per request:       5.070 [ms] (mean)
+Time per request:       0.507 [ms] (mean, across all concurrent requests)
+Transfer rate:          624.06 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    0   0.0      0       0
+Processing:     0    5   6.0      3      19
+Waiting:        0    5   6.0      3      19
+Total:          0    5   6.0      3      19
+
+Percentage of the requests served within a certain time (ms)
+  50%      3
+  66%      5
+  75%      6
+  80%     16
+  90%     16
+  95%     16
+  98%     19
+  99%     19
+ 100%     19 (longest request)

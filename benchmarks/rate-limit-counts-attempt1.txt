@@ -1,0 +1,4 @@
+Nginx access-log status deltas for measured rate-limit runs.
+run=1 statuses={"404": 6, "429": 494}
+run=2 statuses={"404": 1, "429": 499}
+run=3 statuses={"404": 1, "429": 499}

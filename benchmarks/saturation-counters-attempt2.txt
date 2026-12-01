@@ -1,0 +1,4 @@
+Per-run HTTPD overload 503 counter deltas.
+run=1 overload_503_delta=42
+run=2 overload_503_delta=44
+run=3 overload_503_delta=42

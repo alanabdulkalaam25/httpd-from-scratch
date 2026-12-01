@@ -1,0 +1,1 @@
+Server shutdown counters for the workers=2 saturation run.
