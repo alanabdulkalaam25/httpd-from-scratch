@@ -35,7 +35,7 @@ class HTTPServer:
         listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         listener.bind((self.config.host, self.config.port))
-        listener.listen(backlog=128)
+        listener.listen(128)
         listener.settimeout(0.5)
         self.listener = listener
         self.bound_address = listener.getsockname()
