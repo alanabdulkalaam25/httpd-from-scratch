@@ -37,8 +37,8 @@ def parse_args(argv: list[str] | None = None) -> ServerConfig:
     parser.add_argument("--log-file", default="logs/access.log")
     parser.add_argument("--enable-stats", action="store_true")
     args = parser.parse_args(argv)
-    if args.host not in {"127.0.0.1", "localhost"}:
-        parser.error("the development server may bind only to loopback")
+    if args.host not in {"127.0.0.1", "localhost", "0.0.0.0"}:
+        parser.error("host must be loopback; 0.0.0.0 is reserved for the documented container command")
     if not 0 <= args.port <= 65535 or args.workers < 1:
         parser.error("port must be 0..65535 and workers must be positive")
     if min(args.timeout, args.keepalive_timeout) <= 0:

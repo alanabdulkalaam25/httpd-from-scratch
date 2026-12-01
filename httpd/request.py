@@ -21,7 +21,7 @@ class Request:
 
 
 def parse_request_line(line: bytes, max_request_line: int = 8192) -> tuple[str, str, str]:
-    if len(line) > max_request_line and not (len(line) == max_request_line + 1 and line.endswith(b"\r\n")):
+    if len(line) > max_request_line:
         raise HTTPError(414, "request line too long")
     if not line.endswith(b"\r\n"):
         raise HTTPError(400, "malformed request line")
