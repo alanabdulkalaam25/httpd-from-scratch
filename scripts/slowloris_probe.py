@@ -20,8 +20,9 @@ def main() -> int:
         try:
             data = client.recv(4096)
             elapsed = time.monotonic() - start
-            print(f"peer_closed={not bool(data)} elapsed_seconds={elapsed:.2f} bytes={len(data)}")
-            return 0 if not data else 1
+            status_line = data.split(b"\r\n", 1)[0].decode("latin-1", errors="replace") if data else "EOF"
+            print(f"response={status_line} elapsed_seconds={elapsed:.2f} bytes={len(data)}")
+            return 0 if not data or status_line.startswith("HTTP/1.1 408 ") else 1
         except (ConnectionResetError, socket.timeout) as exc:
             print(f"connection_ended={type(exc).__name__} elapsed_seconds={time.monotonic()-start:.2f}")
             return 0

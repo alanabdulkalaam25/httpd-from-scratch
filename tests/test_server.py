@@ -110,3 +110,12 @@ def test_full_pool_returns_503(tmp_path):
         server.stop()
         thread.join(timeout=6)
         assert not thread.is_alive()
+
+
+def test_partial_request_timeout_is_408(running_server):
+    _, address = running_server
+    with socket.create_connection(address, timeout=2) as client:
+        client.settimeout(3)
+        client.sendall(b"GET / HTTP/1.1\r\nHost: local\r\nX-Incomplete:")
+        response = client.recv(4096)
+        assert response.startswith(b"HTTP/1.1 408 Request Timeout")

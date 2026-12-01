@@ -150,6 +150,11 @@ class HTTPServer:
                         close = exc.close or exc.status in {400, 413, 414, 431, 501, 505}
                         response = self._error_page(exc.status)
                         request_count += 1
+                    except socket.timeout:
+                        current_status = 408
+                        close = True
+                        response = self._error_page(408)
+                        request_count += 1
                     except Exception:
                         current_status = 500
                         close = True
