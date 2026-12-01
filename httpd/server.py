@@ -4,8 +4,9 @@ import json
 import logging
 import os
 import socket
+import sys
 import threading
-import traceback
+from typing import TextIO
 from pathlib import Path
 
 from .config import ServerConfig
@@ -21,10 +22,11 @@ OVERLOAD = (b"HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n"
 
 
 class HTTPServer:
-    def __init__(self, config: ServerConfig):
+    def __init__(self, config: ServerConfig, log_stdout: TextIO | None = None):
         self.config = config
         self.root = os.path.realpath(config.root)
-        self.logger = AccessLogger(config.log_file)
+        self.output = log_stdout if log_stdout is not None else sys.stdout
+        self.logger = AccessLogger(config.log_file, self.output)
         self.counters = Counters()
         self.stopping = threading.Event()
         self.listener: socket.socket | None = None
@@ -40,7 +42,7 @@ class HTTPServer:
         self.listener = listener
         self.bound_address = listener.getsockname()
         self.pool = BoundedWorkerPool(self.config.workers, self._handle_connection, self._reject_overload)
-        print(f"Serving {self.root} on http://{self.bound_address[0]}:{self.bound_address[1]} with {self.config.workers} workers", flush=True)
+        print(f"Serving {self.root} on http://{self.bound_address[0]}:{self.bound_address[1]} with {self.config.workers} workers", file=self.output, flush=True)
         try:
             while not self.stopping.is_set():
                 try:
@@ -61,7 +63,7 @@ class HTTPServer:
             listener.close()
             if self.pool is not None:
                 self.pool.shutdown()
-            print("Shutdown counters: " + json.dumps(self.counters.snapshot(), sort_keys=True), flush=True)
+            print("Shutdown counters: " + json.dumps(self.counters.snapshot(), sort_keys=True), file=self.output, flush=True)
             self.logger.close()
 
     def stop(self) -> None:
@@ -168,8 +170,10 @@ class HTTPServer:
                     self.counters.record(current_status, body_sent)
                     if close:
                         break
-        except (BrokenPipeError, ConnectionResetError, socket.timeout, UnicodeDecodeError, OSError):
+        except (BrokenPipeError, ConnectionResetError, socket.timeout, UnicodeDecodeError):
             pass
+        except OSError:
+            logging.exception("Socket or access-log failure")
         finally:
             try:
                 conn.close()

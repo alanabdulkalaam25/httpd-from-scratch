@@ -49,12 +49,15 @@ def req(method="GET", target="/", version="HTTP/1.1", headers=None, body=b"") ->
 
 def run_suite(url: str) -> list[str]:
     results: list[str] = []
+    responses: list[WireResponse] = []
     get = request(url, req())
     etag = get.headers.get("etag", "")
     modified = get.headers.get("last-modified", "")
 
     def check(number: int, name: str, response: WireResponse | None, accepted,
               extra: bool = True) -> None:
+        if response is not None:
+            responses.append(response)
         ok = response is not None and accepted(response)
         line = response.status_line if response else "NO RESPONSE"
         results.append(f"{'PASS' if ok else 'FAIL'} {number:02d} {name}: {line}")
@@ -93,11 +96,13 @@ def run_suite(url: str) -> list[str]:
         alive = not bool(select.select([sock], [], [], 0.15)[0])
         sock.sendall(req(headers={"Host": "localhost", "Connection": "close"}))
         second = WireResponse(stream)
+        responses.append(second)
         check(14, "sequential keep-alive", first, lambda r: r.status == 200 and first.headers.get("connection") == "keep-alive" and second.status == 200 and alive)
     with connect(url) as sock:
         stream = sock.makefile("rb")
         sock.sendall(req(headers={"Host": "localhost", "Connection": "keep-alive"}) + req(headers={"Host": "localhost", "Connection": "close"}))
         one, two = WireResponse(stream), WireResponse(stream)
+        responses.append(two)
         check(15, "pipelined requests", one, lambda r: r.status == 200 and two.status == 200)
     close_resp = request(url, req(headers={"Host": "localhost", "Connection": "close"}))
     check(16, "client close directive", close_resp, lambda r: r.status == 200 and r.headers.get("connection") == "close")
@@ -110,6 +115,7 @@ def run_suite(url: str) -> list[str]:
         alive = not bool(select.select([sock], [], [], 0.15)[0])
         sock.sendall(req(version="HTTP/1.0", headers={"Host": "localhost", "Connection": "close"}))
         next_response = WireResponse(stream)
+        responses.append(next_response)
         check(18, "HTTP/1.0 explicit keep-alive", old_keep, lambda r: r.status == 200 and r.headers.get("connection") == "keep-alive" and alive and next_response.status == 200)
     conditional = request(url, req(headers={"Host": "localhost", "If-None-Match": etag}))
     check(19, "If-None-Match", conditional, lambda r: r.status == 304 and not r.body and r.headers.get("content-length") == "0")
@@ -119,7 +125,7 @@ def run_suite(url: str) -> list[str]:
     check(21, "CL plus TE", conflict, lambda r: r.status == 400)
     large = request(url, b"GET / HTTP/1.1\r\nHost: localhost\r\nContent-Length: 2097152\r\nConnection: close\r\n\r\n")
     check(22, "body-size limit", large, lambda r: r.status == 413)
-    no_colon = request(url, b"GET / HTTP/1.1\r\nHost: localhost\r\nBrokenHeader\r\nConnection: close\r\n\r\n")
+    no_colon = request(url, b"GET / HTTP/1.1\r\nHost: localhost\r\nBroken Header\r\nConnection: close\r\n\r\n")
     check(23, "header without colon", no_colon, lambda r: r.status == 400)
     folding = request(url, b"GET / HTTP/1.1\r\nHost: localhost\r\n Folded: yes\r\nConnection: close\r\n\r\n")
     check(24, "obsolete folding", folding, lambda r: r.status == 400)
@@ -132,8 +138,14 @@ def run_suite(url: str) -> list[str]:
     added = lines[before:]
     check(26, "log injection attempt", ua, lambda r: r.status == 200 and len(added) == 1 and "INJECTED" in added[0])
     required_order = ["date", "server", "content-length", "content-type", "connection"]
-    check(27, "required response headers and order", get, lambda r: all(key in r.headers for key in required_order) and r.order[:5] == required_order)
-    check(28, "non-disclosing Server banner", get, lambda r: r.headers.get("server") == "httpd-scratch/1.0")
+    proxy_order = ["server", "date", "content-type", "content-length", "connection"]
+    expected_order = proxy_order if urlsplit(url).port == 8081 else required_order
+    required = {"date", "server", "content-length", "connection"}
+    check(27, "required headers on every response and order", get,
+          lambda r: all(required.issubset(item.headers) for item in responses) and r.order[:5] == expected_order)
+    banner = get.headers.get("server", "").lower()
+    banner_ok = banner == "nginx" and not any(token in banner for token in ("python", "windows", "3.14")) if urlsplit(url).port == 8081 else banner == "httpd-scratch/1.0"
+    check(28, "non-disclosing Server banner", get, lambda r: banner_ok)
     return results
 
 

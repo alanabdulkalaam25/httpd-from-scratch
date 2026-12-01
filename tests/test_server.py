@@ -119,3 +119,21 @@ def test_partial_request_timeout_is_408(running_server):
         client.sendall(b"GET / HTTP/1.1\r\nHost: local\r\nX-Incomplete:")
         response = client.recv(4096)
         assert response.startswith(b"HTTP/1.1 408 Request Timeout")
+
+
+def test_body_is_consumed_before_pipelined_request(running_server):
+    _, address = running_server
+    with socket.create_connection(address, timeout=2) as client:
+        stream = client.makefile("rb")
+        first = (b"POST / HTTP/1.1\r\nHost: local\r\nContent-Length: 5\r\n\r\nHELLO")
+        second = b"GET / HTTP/1.1\r\nHost: local\r\nConnection: close\r\n\r\n"
+        client.sendall(first + second)
+        assert stream.readline().startswith(b"HTTP/1.1 405")
+        headers = {}
+        while line := stream.readline():
+            if line == b"\r\n":
+                break
+            name, value = line.decode().split(":", 1)
+            headers[name.lower()] = value.strip()
+        assert len(stream.read(int(headers["content-length"]))) == int(headers["content-length"])
+        assert stream.readline().startswith(b"HTTP/1.1 200")

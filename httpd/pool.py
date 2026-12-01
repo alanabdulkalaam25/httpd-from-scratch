@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import queue
 import socket
 import threading
@@ -35,6 +36,7 @@ class BoundedWorkerPool:
                 try:
                     self.handler(conn, address)
                 except Exception:
+                    logging.exception("Unhandled worker failure")
                     conn.close()
             finally:
                 self.queue.task_done()

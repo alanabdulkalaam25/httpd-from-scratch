@@ -28,7 +28,8 @@ class StaticResource:
 
 
 def resolve_path(root: str | os.PathLike[str], target: str) -> str:
-    root_real = os.path.realpath(os.fspath(root))
+    root_value = os.fspath(root)
+    root_real = root_value if os.path.isabs(root_value) else os.path.realpath(root_value)
     raw_path = urlsplit(target).path
     try:
         decoded = unquote(raw_path, encoding="utf-8", errors="strict")

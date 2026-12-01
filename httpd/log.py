@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import sys
 import threading
 from datetime import datetime
-from email.utils import formatdate
+from typing import TextIO
 
 
 def escape_log(value: str) -> str:
@@ -21,10 +22,11 @@ def escape_log(value: str) -> str:
 
 
 class AccessLogger:
-    def __init__(self, path: str):
+    def __init__(self, path: str, stream: TextIO | None = None):
         import os
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
         self.file = open(path, "a", encoding="utf-8", buffering=1)
+        self.stream = stream if stream is not None else sys.stdout
         self.lock = threading.Lock()
 
     def log(self, address: str, request_line: str, status: int, bytes_sent: int,
@@ -35,7 +37,7 @@ class AccessLogger:
                 f'"{escape_log(headers.get("referer", "-"))}" '
                 f'"{escape_log(headers.get("user-agent", "-"))}"')
         with self.lock:
-            print(line, flush=True)
+            print(line, file=self.stream, flush=True)
             self.file.write(line + "\n")
 
     def close(self) -> None:

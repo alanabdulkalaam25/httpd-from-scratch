@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import BinaryIO
 
+INVALID_HEADER_NAME_BYTES = set(b'()<>@,;:"/[]?={}') | {92}
+
 
 @dataclass
 class HTTPError(Exception):
@@ -67,7 +69,7 @@ def parse_headers(stream: BinaryIO, max_header_count: int = 100,
         if b":" not in raw:
             raise HTTPError(400, "header missing colon")
         name, value = raw.split(b":", 1)
-        if not name or any(byte <= 32 or byte >= 127 or byte in b'()<>@,;:\"/[]?={}\t' for byte in name):
+        if not name or any(byte <= 32 or byte >= 127 or byte in INVALID_HEADER_NAME_BYTES for byte in name):
             raise HTTPError(400, "invalid header name")
         if any((byte < 32 and byte != 9) or byte == 127 for byte in value):
             raise HTTPError(400, "invalid header value")
@@ -100,9 +102,12 @@ def read_request(stream: BinaryIO, first_line: bytes, *, max_request_line: int,
         value = headers["content-length"]
         if not value.isascii() or not value.isdecimal():
             raise HTTPError(400, "invalid Content-Length")
-        length = int(value)
-        if length > max_body:
+        normalized_length = value.lstrip("0") or "0"
+        max_body_text = str(max_body)
+        if (len(normalized_length) > len(max_body_text) or
+                (len(normalized_length) == len(max_body_text) and normalized_length > max_body_text)):
             raise HTTPError(413, "request body too large", close=True)
+        length = int(normalized_length)
     body = stream.read(length) if length else b""
     if len(body) != length:
         raise HTTPError(400, "incomplete request body", close=True)

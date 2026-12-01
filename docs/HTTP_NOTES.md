@@ -24,3 +24,5 @@ ETags are strong, metadata-derived values of `st_mtime_ns` and file size. They a
 - HSTS is deliberately short (`max-age=300`) because this lab uses a self-signed certificate. A real deployment should verify HTTPS first, then choose a long policy (often 6–12 months) and a certificate/renewal plan.
 - Nginx defaults `limit_req_status` to 503. This configuration uses 429 because the request is valid but being throttled.
 - This Nginx build serves traffic with one worker on Windows and has a `FD_SETSIZE=1024` ceiling; results here are not representative of a Linux production deployment.
+
+The Windows Nginx server blocks bind explicitly to `127.0.0.1:8081` and `127.0.0.1:8443`. The separate Docker config listens on the container ports; Compose publishes them on host loopback only.
