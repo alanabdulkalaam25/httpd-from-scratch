@@ -1,7 +1,5 @@
 # Docker is not installed on the build machine. These files are provided for
 # reproducibility and have NOT been built or run locally.
-# Docker is not installed on the build machine. These files are provided for
-# reproducibility and have NOT been built or run locally.
 FROM python:3.12-slim
 WORKDIR /app
 COPY httpd/ ./httpd/
